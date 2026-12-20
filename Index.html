@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosmic Mania</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0818;color:white;font-family:Arial,sans-serif}
+header{padding:20px;text-align:center;background:#1b1030;border-bottom:2px solid #873bba}
+h1,h2{color:#f5df42}
+nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+button,a{cursor:pointer}
+nav button,.back{background:#392052;color:white;border:1px solid #a77bff;padding:10px 16px;border-radius:20px}
+main{max-width:1000px;margin:auto;padding:22px}
+section{text-align:center}
+#home{padding:40px 10px}
+#home h2{font-size:clamp(30px,6vw,55px)}
+#feature-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.feature{background:#211536;color:white;border:1px solid #873bba;border-radius:14px;padding:20px;text-align:left;min-height:110px}
+.feature:hover{background:#432265}
+.feature strong{display:block;color:#f5df42;margin-bottom:8px}
+.panel{background:#211536;border:1px solid #873bba;border-radius:16px;padding:22px;margin:18px 0}
+.primary{background:#f5df42;color:#211536;border:0;border-radius:22px;padding:12px 20px;font-weight:bold}
+input{padding:12px;border-radius:10px;border:1px solid #a77bff;background:#100b20;color:white;width:70%;max-width:500px}
+#chat{background:#100b20;border-radius:12px;padding:12px;text-align:left;min-height:130px;max-height:350px;overflow:auto;margin:15px auto}
+.message{padding:10px;margin:8px 0;border-radius:12px;background:#392052;white-space:pre-wrap}
+.message.user{background:#59418a;text-align:right}
+.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:#b9a8d3}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⭐ COSMIC MANIA ⭐</h1>
+  <nav>
+    <button onclick="showHome()">Home</button>
+    <button onclick="showFeatures()">All Features</button>
+    <button onclick="openTilly()">Text Tilly</button>
+  </nav>
+</header>
+
+<main>
+  <section id="home">
+    <h2>EXPLORE BEYOND THE STARS</h2>
+    <p>Welcome, Earthling! Your cosmic adventure starts here.</p>
+    <button class="primary" onclick="showFeatures()">Explore the universe 🚀</button>
+    <div class="panel">
+      <h2>Meet Tilly!</h2>
+      <p>Henwooo Earthwing!! I Tilly! I da gawaxy guardi-an! I wuv humans!</p>
+      <button class="primary" onclick="openTilly()">Talk to Tilly 👽</button>
+    </div>
+  </section>
+
+  <section id="features" class="hidden">
+    <h2>Choose Your Adventure</h2>
+    <div id="feature-list"></div>
+  </section>
+
+  <section id="feature-page" class="hidden">
+    <button class="back" onclick="showFeatures()">← Back to features</button>
+    <div class="panel">
+      <div id="feature-icon" style="font-size:45px"></div>
+      <h2 id="feature-title"></h2>
+      <p id="feature-description"></p>
+      <div id="feature-content"></div>
+      <button class="primary" id="feature-action">Try it!</button>
+      <p id="feature-result"></p>
+    </div>
+  </section>
+
+  <section id="tilly-page" class="hidden">
+    <button class="back" onclick="showHome()">← Home</button>
+    <div class="panel">
+      <h2>Text Tilly 👽💜</h2>
+      <p>Henwooo Earthwing! Ask me anything!</p>
+      <div id="chat">
+        <div class="message">Tilly: Henwoooo!! I Tilly! What we doing todayyy?</div>
+      </div>
+      <form id="chat-form">
+        <input id="chat-input" maxlength="2000"
+          placeholder="Type a message to Tilly..." required>
+        <button class="primary" type="submit">Send</button>
+      </form>
+      <p id="chat-status" aria-live="polite"></p>
+      <small>Tilly is an AI character. Don't share your full name, address, passwords or private information.</small>
+    </div>
+  </section>
+</main>
+
+<footer>⭐ COSMIC MANIA ⭐</footer>
+
+<script>
+const features = [
+{
+ icon:"🌌",name:"Nebula Gallery",
+ description:"Explore colourful nebulae, galaxies and amazing cosmic scenery.",
+ content:"Welcome to the Nebula Gallery! Discover the beautiful clouds of gas and dust where stars are born.",
+ task:"Imagine a nebula. What colours would it have?",
+ result:"Your imaginary nebula has been added to your cosmic imagination!"
+},
+{
+ icon:"🔭",name:"Constellation Finder",
+ description:"Discover constellations and learn how people find patterns in the stars.",
+ content:"Look up at the night sky and discover patterns made by stars.",
+ task:"Find a constellation you would like to learn about.",
+ result:"Great choice! Add it to your list of constellations to explore."
+},
+{
+ icon:"🎓",name:"Astronaut Academy",
+ description:"Learn about planets, stars, astronauts and space science.",
+ content:"Welcome to class, astronaut! Your first lesson: Earth is one of eight planets in our Solar System.",
+ task:"Ready to become a space student?",
+ result:"Lesson started! Remember: curiosity is your best space equipment."
+},
+{
+ icon:"☄️",name:"Meteor Watch",
+ description:"Learn about meteors, meteor showers and comets.",
+ content:"Meteors are streaks of light caused by space rocks entering Earth's atmosphere.",
+ task:"Would you like to become a meteor watcher?",
+ result:"Meteor watcher training started! Keep looking up at the night sky."
+},
+{
+ icon:"🪐",name:"Alien Worlds",
+ description:"Discover strange planets and imagine what might live there.",
+ content:"Some planets are rocky, some are gas giants, and some orbit stars far beyond our Solar System.",
+ task:"Invent a name for a brand-new planet.",
+ result:"Amazing! Your planet is now part of your imaginary universe."
+},
+{
+ icon:"📚",name:"Cosmic Fact Vault",
+ description:"Unlock fascinating facts about space.",
+ content:"Space is enormous. Light from the Sun takes about eight minutes to reach Earth.",
+ task:"Unlock a cosmic fact!",
+ result:"Fact unlocked: A day on Venus is longer than its year!"
+},
+{
+ icon:"👽",name:"Tilly the Galaxy Guardian",
+ description:"Meet Tilly, your tiny alien guide and Galaxy Guardian.",
+ content:"Henwooo Earthwing!! I Tilly! I da gawaxy guardi-an! I wuv humans!",
+ task:"Say hello to Tilly!",
+ result:"Tilly: HENWOOOO!! You my new frennn!! 💜"
+},
+{
+ icon:"🚀",name:"Spaceship Entry",
+ description:"Board a spaceship and face a surprise alien attack.",
+ content:"MISSION START: You step aboard your spaceship. The engines rumble. Suddenly, strange lights appear outside...",
+ task:"Start your spaceship mission.",
+ result:"ALERT! An unknown spaceship is approaching. Your adventure has begun!"
+},
+{
+ icon:"🛸",name:"Alien Studies You",
+ description:"A mysterious encounter takes you to an alien research facility.",
+ content:"You look outside and notice strange shapes. An alien ship appears. Soon, you find yourself inside a mysterious facility. Tilly notices you.",
+ task:"Continue the story.",
+ result:"Tilly: Stay calm, it will be alright. I gonna help you, Earthwing."
+},
+{
+ icon:"🗣️",name:"Alien Interrogation",
+ description:"Aliens ask unusual questions about life on Earth.",
+ content:"An alien researcher looks at you and opens a strange notebook.",
+ task:"The alien asks: Why do humans have pets?",
+ result:"The alien writes down your answer. 'Humans are very strange... interesting!'"
+},
+{
+ icon:"🔐",name:"Escape the Alien Ship",
+ description:"Explore the ship, solve puzzles and find a way out.",
+ content:"You wake up in a quiet spaceship room. A door is locked. You need to find a clue.",
+ task:"Search the room for a clue.",
+ result:"You find a glowing keycard under the control panel!"
+},
+{
+ icon:"🐣",name:"Adopt an Alien",
+ description:"Choose an alien pet and imagine caring for it.",
+ content:"Your alien pet is waiting! It has big eyes and a tiny tail.",
+ task:"Give your alien pet a name.",
+ result:"Your alien pet is excited to meet you! Take good care of it."
+},
+{
+ icon:"📖",name:"Tilly's Ender Language Academy",
+ description:"Learn Tilly's fictional alien language, Ender.",
+ content:"Your first Ender words: Luma = Hello. Nunu = Friend. Wawa = Love. Tiki = Bye-bye.",
+ task:"Practise saying Luma!",
+ result:"Tilly: YAYYYY!! You speak Ender! Luma, frenn!"
+},
+{
+ icon:"💬",name:"Text Tilly",
+ description:"Chat with Tilly, ask questions and invent stories.",
+ content:"Tilly is ready to chat! Ask her about space, Earth or her alien home.",
+ task:"Open Text Tilly.",
+ result:"Opening Tilly's chat..."
+},
+{
+ icon:"🌍",name:"Explore Tilly's Planet",
+ description:"Discover Tilly's home planet, its creatures and its dangers.",
+ content:"Welcome to Tilly's planet. Strange creatures live here, and visitors can sometimes be captured and taken for experiments.",
+ task:"Explore the planet.",
+ result:"You hear a strange noise nearby. Something is watching you..."
+},
+{
+ icon:"🧪",name:"The Whole Plot Twist",
+ description:"A flashback reveals the time Tilly was captured by human scientists.",
+ content:"FLASHBACK: Before Tilly became the Galaxy Guardian, she was captured by human scientists and experimented on. This is part of her past.",
+ task:"Reveal the next memory.",
+ result:"Tilly remembers a time when she was frightened and alone. She eventually found the courage to become a guardian."
+}
+];
+
+const sections=["home","features","feature-page","tilly-page"];
+
+function hideAll(){
+  sections.forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+function showHome(){
+  hideAll();
+  document.getElementById("home").classList.remove("hidden");
+}
+function showFeatures(){
+  hideAll();
+  document.getElementById("features").classList.remove("hidden");
+}
+function openTilly(){
+  hideAll();
+  document.getElementById("tilly-page").classList.remove("hidden");
+}
+
+function openFeature(index){
+  const f=features[index];
+  hideAll();
+  document.getElementById("feature-page").classList.remove("hidden");
+  document.getElementById("feature-icon").textContent=f.icon;
+  document.getElementById("feature-title").textContent=f.name;
+  document.getElementById("feature-description").textContent=f.description;
+  document.getElementById("feature-content").textContent=f.content;
+  document.getElementById("feature-result").textContent="";
+  const action=document.getElementById("feature-action");
+  action.textContent=f.task;
+  action.onclick=()=>{
+    if(index===13){openTilly();return;}
+    document.getElementById("feature-result").textContent=f.result;
+  };
+}
+
+const list=document.getElementById("feature-list");
+features.forEach((f,index)=>{
+  const button=document.createElement("button");
+  button.className="feature";
+  const title=document.createElement("strong");
+  title.textContent=f.icon+" "+f.name;
+  const description=document.createElement("span");
+  description.textContent=f.description;
+  button.append(title,description);
+  button.addEventListener("click",()=>openFeature(index));
+  list.appendChild(button);
+});
+
+// Tilly's AI chat calls the secure Vercel function.
+const chatHistory=[];
+const chat=document.getElementById("chat");
+const form=document.getElementById("chat-form");
+const input=document.getElementById("chat-input");
+const status=document.getElementById("chat-status");
+
+function addMessage(who,text,kind){
+  const div=document.createElement("div");
+  div.className="message "+(kind||"");
+  div.textContent=who+": "+text;
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+form.addEventListener("submit",async(event)=>{
+  event.preventDefault();
+  const message=input.value.trim();
+  if(!message)return;
+
+  addMessage("You",message,"user");
+  chatHistory.push({role:"user",content:message});
+  input.value="";
+  input.disabled=true;
+  status.textContent="Tilly is thinking... 💭";
+
+  try{
+    const response=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages:chatHistory.slice(-12)})
+    });
+    const data=await response.json();
+
+    if(!response.ok)throw new Error(data.error||"Tilly could not reply.");
+
+    const reply=data.reply;
+    addMessage("Tilly",reply);
+    chatHistory.push({role:"assistant",content:reply});
+    status.textContent="";
+  }catch(error){
+    addMessage("Tilly","Oh nooo! My space radio isn't working. Try again later!");
+    status.textContent="Chat connection error: "+error.message;
+    chatHistory.pop();
+  }finally{
+    input.disabled=false;
+    input.focus();
+  }
+});
+</script>
+</body>
+</html>
