@@ -196,8 +196,6 @@ Object.assign(humanThings, {
   laugh: "LAUGHTER?! Humans make funny sounds when they're happy?!"
 });
   
-
-Object.assign(humanThings, {
   
 function tillyNormalise(text) {
   return String(text || "")
