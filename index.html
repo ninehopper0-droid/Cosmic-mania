@@ -83,7 +83,14 @@ footer{text-align:center;padding:25px;color:#b9a8d3}
         <button class="primary" type="submit">Send</button>
       </form>
       <p id="chat-status" aria-live="polite"></p>
-      <small>Tilly is an AI character. Don't share your full name, address, passwords or private information.</small>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:15px 0">
+  <button class="primary" type="button" onclick="saveTillyChat()">💾 Save Chat</button>
+  <button class="primary" type="button" onclick="loadTillyChat()">📂 Load Saved Chat</button>
+  <button class="primary" type="button" onclick="deleteTillyChat()">🗑️ Delete Saved Chat</button>
+</div>
+
+<small>Tilly is an AI character. Don't share your full name, address, passwords or private information.</small>
     </div>
   </section>
 </main>
@@ -303,6 +310,68 @@ form.addEventListener("submit",async(event)=>{
     input.focus();
   }
 });
+  // Tilly's saved chat system 💜
+
+function saveTillyChat(){
+  try{
+    localStorage.setItem(
+      "cosmicManiaTillyChat",
+      JSON.stringify(chatHistory)
+    );
+    status.textContent="YAYYY! Your chat has been saved! 💜";
+  }catch(error){
+    status.textContent="Oops! This device couldn't save your chat.";
+  }
+}
+
+function loadTillyChat(){
+  try{
+    const saved=localStorage.getItem("cosmicManiaTillyChat");
+
+    if(!saved){
+      status.textContent="No saved chat found yet, Earthwing!";
+      return;
+    }
+
+    const messages=JSON.parse(saved);
+
+    if(!Array.isArray(messages)){
+      throw new Error("Invalid saved chat");
+    }
+
+    chatHistory.length=0;
+    chat.innerHTML="";
+
+    messages.forEach(message=>{
+      if(
+        message &&
+        (message.role==="user" || message.role==="assistant") &&
+        typeof message.content==="string"
+      ){
+        chatHistory.push(message);
+
+        addMessage(
+          message.role==="user" ? "You" : "Tilly",
+          message.content,
+          message.role==="user" ? "user" : ""
+        );
+      }
+    });
+
+    status.textContent="Your saved chat is back! ✨";
+  }catch(error){
+    status.textContent="Oops! I couldn't load that saved chat.";
+  }
+}
+
+function deleteTillyChat(){
+  const confirmed=confirm("Are you sure you want to delete your saved Tilly chat?");
+
+  if(!confirmed)return;
+
+  localStorage.removeItem("cosmicManiaTillyChat");
+  status.textContent="Saved chat deleted! 💜";
+}
 </script>
 </body>
 </html>
