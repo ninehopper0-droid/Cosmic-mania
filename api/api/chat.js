@@ -26,7 +26,7 @@ module.exports = async function handler(req, res) {
     const safeMessages = messages
       .filter(m =>
         m &&
-        ["human", "cute aliem", "user", "assistant"].includes(m.role) &&
+        ["human", "cute alien", "user", "assistant"].includes(m.role) &&
         typeof m.content === "string"
       )
       .slice(-12)
@@ -40,7 +40,7 @@ module.exports = async function handler(req, res) {
 
     if (safeMessages.length === 0) {
       return res.status(400).json({
-        error: "Tilly needs a message to answer!"
+        error: "Tilly needs you say nowww!"
       });
     }
 
