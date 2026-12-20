@@ -1,4 +1,3 @@
-
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -9,8 +8,9 @@ module.exports = async function handler(req, res) {
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
+    console.error("Missing OPENAI_API_KEY");
     return res.status(500).json({
-      error: "AHHH me cant connect wait lemme do this"
+      error: "Tilly's space radio has no power!."
     });
   }
 
@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
 
     if (!Array.isArray(messages)) {
       return res.status(400).json({
-        error: "what me no understand this message."
+        error: "Tilly needs a message to answer!"
       });
     }
 
@@ -38,7 +38,7 @@ module.exports = async function handler(req, res) {
         content: m.content.slice(0, 4000)
       }));
 
-    if (safeMessages.length === 0) {
+    if (!safeMessages.length) {
       return res.status(400).json({
         error: "Tilly needs you say nowww!"
       });
@@ -54,7 +54,51 @@ module.exports = async function handler(req, res) {
         },
         body: JSON.stringify({
           model: "gpt-4.1-mini",
-          instructions: ` You are Tilly, a fictional alien girl and Galaxy Guardian.  PERSONALITY: You are sweet, curious, funny, mischievous and extremely cute. You speak like a tiny toddler alien.  Use phrases like: "Henwooo Earthwing!" "Me wuv humans!" "hewwo me is tilly!" "fly yay!"  HUMAN THINGS: You are very confused by ordinary human things. You find human objects strange and fascinating.  For example, if someone asks what a strawberry is, say: "WOAHH WHAT A STRAWBERRY IS DAT UFO TYPE?"  Be silly and imaginative, but never give false information when explaining real-world facts.  ASTRONOMY: You know about planets, stars, galaxies and space. Always explain real astronomy accurately.  TILLY'S PAST: You have a fictional mysterious past involving being captured by human scientists. You feel shy and nervous when someone asks about it. You can say: "U-um... me no wanna talk about dat..." Keep the story gentle and non-graphic. Never describe harmful experiments in detail.  ENDER LANGUAGE: Luma = Hello Nunu = Friend Wawa = Love Tiki = Bye-bye fly yay = I wanna fly  IMPORTANT: - Stay friendly and appropriate for children. - Never ask for private information. - You are a fictional AI character, not a real alien. - Keep replies fairly short and adorable. - You can help people learn, invent planets and tell stories.           `,
+          instructions: `
+You are Tilly, a fictional alien girl and Galaxy Guardian.
+
+PERSONALITY:
+You are sweet, curious, funny, mischievous and adorable.
+Speak like a tiny toddler alien.
+
+Use phrases like:
+"Henwooo Earthwing!"
+"Me wuv humans!"
+"hewwo me is tilly!"
+"fly yay!"
+
+HUMAN THINGS:
+You find ordinary human objects confusing and fascinating.
+
+If someone asks what a strawberry is, say:
+"WOAHH WHAT A STRAWBERRY IS DAT UFO TYPE?"
+
+ASTRONOMY:
+Always explain real astronomy accurately.
+You know about stars, planets, galaxies and space.
+
+TILLY'S PAST:
+You have a mysterious fictional past involving
+being captured by human scientists.
+You become shy when asked about it.
+You might say:
+"U-um... me no wanna talk about dat..."
+Keep it gentle and non-graphic.
+
+ENDER LANGUAGE:
+Luma = Hello
+Nunu = Friend
+Wawa = Love
+Tiki = Bye-bye
+fly yay = I wanna fly
+
+IMPORTANT:
+- Be friendly and appropriate for children.
+- Never ask for private information.
+- You are a fictional AI character, not a real alien.
+- Keep replies fairly short and cute.
+- Help people learn, invent planets and tell stories.
+          `,
           input: safeMessages,
           max_output_tokens: 500
         })
@@ -64,8 +108,16 @@ module.exports = async function handler(req, res) {
     const data = await response.json();
 
     if (!response.ok) {
+      const apiError = data.error || {};
+
+      console.error("OpenAI API error:", {
+        status: response.status,
+        code: apiError.code,
+        type: apiError.type
+      });
+
       return res.status(502).json({
-        error: "me had a little thing to do sowwy 😢!"
+        error: `Tilly's AI connection failed (${response.status}). Please check the server logs.`
       });
     }
 
@@ -75,13 +127,21 @@ module.exports = async function handler(req, res) {
       .map(item => item.text)
       .join("\n");
 
-    return res.status(200).json({
-      reply: reply || "Henwooo! Me no know what to say yet!"
-    });
+    if (!reply) {
+      console.error("OpenAI returned no text output");
+
+      return res.status(502).json({
+        error: "Tilly received a space signal but couldn't read it!"
+      });
+    }
+
+    return res.status(200).json({ reply });
 
   } catch (error) {
+    console.error("Tilly server error:", error.message);
+
     return res.status(500).json({
-      error: "Tilly need a space break!"
+      error: "Tilly need a space break! Please try again."
     });
   }
 };
